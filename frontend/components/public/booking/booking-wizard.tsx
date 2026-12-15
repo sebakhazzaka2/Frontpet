@@ -8,6 +8,7 @@ import { useMemo, useState } from 'react'
 import type { Porte, ServiceOfferingDetail } from '@/lib/api/services'
 import { useAvailability } from '@/lib/hooks/use-availability'
 import { nextDays } from '@/lib/booking-dates'
+import { sortAddons } from '@/lib/booking-addons'
 import { Stepper } from './stepper'
 import { ServiceStep } from './service-step'
 import { DateStrip } from './date-strip'
@@ -39,7 +40,11 @@ export function BookingWizard({ services }: BookingWizardProps) {
   const [selectedSlot, setSelectedSlot] = useState<string | null>(null)
 
   const baseServices = useMemo(() => services.filter((s) => s.type === 'BASE'), [services])
-  const addonServices = useMemo(() => services.filter((s) => s.type === 'ADDON'), [services])
+  // Único punto de orden de los adicionales: gratuitos primero (según el porte)
+  const addonServices = useMemo(
+    () => sortAddons(services.filter((s) => s.type === 'ADDON'), porte),
+    [services, porte],
+  )
   const dates = useMemo(() => nextDays(DATE_STRIP_DAYS), [])
 
   const { totalPrice, totalDurationMinutes } = useMemo(() => {

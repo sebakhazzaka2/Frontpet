@@ -55,7 +55,8 @@ export function ServiceEditDialog({ open, onOpenChange, service, onSaved }: Serv
     for (const row of pricing) {
       const price = Number(row.price)
       const duration = Number(row.durationMinutes)
-      if (!row.price || Number.isNaN(price) || price <= 0) {
+      if (!row.price || Number.isNaN(price) || price < 0) {
+        // 0 é válido: adicionais gratuitos (ex.: Banho Antisséptico)
         return `Informe um preço válido para o porte ${row.size}.`
       }
       if (!row.durationMinutes || Number.isNaN(duration) || duration <= 0) {

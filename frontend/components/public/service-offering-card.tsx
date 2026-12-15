@@ -4,6 +4,7 @@ import { PawPrint, Timer } from 'lucide-react'
 import type { ServiceOfferingDetail } from '@/lib/api/services'
 import { getServiceImage } from '@/lib/data/services'
 import { formatPrice } from '@/lib/utils'
+import { FREE_ADDON_LABEL, isFreeAddon } from '@/lib/booking-addons'
 
 /**
  * Card de serviço para `/servicos` (tarea 6.B, issue #59). Distinta de
@@ -37,7 +38,7 @@ export function ServiceOfferingCard({
             <h3 className="text-label font-semibold text-ink">{service.nome}</h3>
             {porteP && (
               <p className="shrink-0 text-label font-semibold text-orange">
-                + {formatPrice(porteP.price)}
+                {isFreeAddon(service) ? FREE_ADDON_LABEL : `+ ${formatPrice(porteP.price)}`}
               </p>
             )}
           </div>
