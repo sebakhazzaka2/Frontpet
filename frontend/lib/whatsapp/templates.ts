@@ -1,5 +1,5 @@
 import { formatPrice } from '@/lib/utils'
-import type { OrderDetail, OrderStatus } from '@/lib/api/orders'
+import type { FormaPagamento, OrderDetail, OrderStatus } from '@/lib/api/orders'
 import type { AdminAppointmentDetail } from '@/lib/api/admin-appointments'
 import type { AppointmentStatus } from '@/lib/api/appointments'
 
@@ -52,6 +52,49 @@ export function freteLabel(order: OrderDetail): string {
   return order.freteMode === 'GRATIS' ? 'Grátis' : 'A combinar'
 }
 
+// Etiquetas PT-BR de la forma de pago. Única fuente: las usan el select del
+// checkout y los mensajes de WhatsApp (antes estaban duplicadas en el form).
+export const FORMA_PAGAMENTO_LABELS: Record<FormaPagamento, string> = {
+  DINHEIRO: 'Dinheiro',
+  PIX: 'PIX',
+  CARTAO_DEBITO: 'Cartão de débito',
+  CARTAO_CREDITO: 'Cartão de crédito',
+}
+
+export function formaPagamentoLabel(forma: FormaPagamento): string {
+  return FORMA_PAGAMENTO_LABELS[forma]
+}
+
+// Mensaje del CLIENTE hacia la tienda (checkout público): primera persona.
+// No menciona el costo de entrega a propósito — la tienda lo confirma en su
+// respuesta (la entrega es siempre gratis, ADR 003). Las líneas opcionales se
+// omiten enteras para no dejar renglones vacíos.
+export function buildCustomerOrderMessage(order: OrderDetail): string {
+  const detalhes = [
+    `Pedido #${orderCode(order.publicId)}`,
+    `Nome: ${order.clienteNome}`,
+    itemsList(order),
+  ].join('\n')
+
+  const resumo = [
+    `Subtotal: ${formatPrice(order.subtotal)}`,
+    `Modalidade: ${modalidadeLabel(order)}`,
+    order.modalidade === 'ENTREGA' ? `Endereço: ${order.enderecoEntrega}` : null,
+    `Forma de pagamento: ${formaPagamentoLabel(order.formaPagamento)}`,
+    order.horarioEntrega ? `Horário preferido: ${order.horarioEntrega}` : null,
+  ]
+    .filter((line): line is string => line !== null)
+    .join('\n')
+
+  return `Olá! Fiz um pedido no site da FrontPet 🐾
+
+${detalhes}
+
+${resumo}
+
+Aguardo a confirmação. Obrigado!`
+}
+
 function pendingTemplate(order: OrderDetail): string {
   const enderecoLine =
     order.modalidade === 'ENTREGA' ? `Endereço: ${order.enderecoEntrega}\n` : ''
@@ -63,8 +106,9 @@ ${itemsList(order)}
 
 Subtotal: ${formatPrice(order.subtotal)}
 Modalidade: ${modalidadeLabel(order)}
-${enderecoLine}
-Vamos confirmar com você o valor do frete e o horário ideal. Pode me responder quando puder?`
+${enderecoLine}Forma de pagamento: ${formaPagamentoLabel(order.formaPagamento)}
+
+Vamos confirmar seu pedido e o horário ideal. Pode me responder quando puder?`
 }
 
 function confirmedTemplate(order: OrderDetail): string {
@@ -75,6 +119,9 @@ function confirmedTemplate(order: OrderDetail): string {
         ? `Horário combinado: ${order.horarioEntrega}`
         : 'Vamos combinar o horário de entrega por aqui.'
 
+  // Entrega siempre gratis (ADR 003, act. 2026-11-16): no depende de freteMode.
+  const freteLine = order.modalidade === 'ENTREGA' ? 'Frete: Grátis\n' : ''
+
   return `Olá ${firstName(order.clienteNome)}! 🐾
 
 Tudo certo com seu pedido #${orderCode(order.publicId)}!
@@ -84,7 +131,7 @@ ${itemsList(order)}
 
 Total: ${formatPrice(order.subtotal)}
 Modalidade: ${modalidadeLabel(order)}
-Frete: ${freteLabel(order)}
+${freteLine}Forma de pagamento: ${formaPagamentoLabel(order.formaPagamento)}
 ${previsao}
 
 Qualquer dúvida, é só me avisar. Obrigado pela preferência!`

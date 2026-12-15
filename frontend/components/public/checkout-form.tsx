@@ -11,19 +11,12 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { useCart } from '@/hooks/use-cart'
-import { createOrder, type CreateOrderRequest, type FormaPagamento } from '@/lib/api/orders'
+import { createOrder, type CreateOrderRequest } from '@/lib/api/orders'
 import { ApiFetchError } from '@/lib/api/client'
 import { checkoutSchema, type CheckoutFormValues } from '@/lib/schemas/checkout'
-import { buildOrderMessage } from '@/lib/whatsapp/templates'
+import { buildCustomerOrderMessage, FORMA_PAGAMENTO_LABELS } from '@/lib/whatsapp/templates'
 import { buildWhatsAppLink } from '@/lib/data/site'
 import { trackPurchase } from '@/lib/analytics/pixel'
-
-const FORMA_PAGAMENTO_LABELS: Record<FormaPagamento, string> = {
-  DINHEIRO: 'Dinheiro',
-  PIX: 'PIX',
-  CARTAO_DEBITO: 'Cartão de débito',
-  CARTAO_CREDITO: 'Cartão de crédito',
-}
 
 // Port de "Sua Sacola", sección "Resumo do Pedido" (checkout embebido — Stitch
 // dibuja solo nome/telefone/modalidade; acá se agregan endereço, forma de
@@ -92,7 +85,9 @@ export function CheckoutForm() {
       // pasan DESPUÉS, nunca antes (ADR 003: se guarda aunque el cliente no
       // llegue a enviar el WhatsApp).
       clear()
-      const message = buildOrderMessage(order)
+      // Mensaje del cliente hacia la tienda (primera persona), no el template
+      // de la tienda hacia el cliente que usa el admin.
+      const message = buildCustomerOrderMessage(order)
       window.location.assign(buildWhatsAppLink(message))
     } catch (err) {
       if (err instanceof ApiFetchError && err.fieldErrors) {
