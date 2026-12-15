@@ -25,7 +25,7 @@ export async function Reviews() {
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <SectionHeading
             tone="dark"
-            eyebrow="03 — Quem já confiou"
+            eyebrow="Quem já confiou"
             titulo="Histórias de Tutores"
             descricao="Avaliações reais de tutores no Google."
           />

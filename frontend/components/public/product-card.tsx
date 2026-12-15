@@ -17,8 +17,8 @@ interface ProductCardProps {
 // uno reemplazando al otro (verificado contra el code.html, no inventado).
 //
 // Solo se ofrece agregar al carrito cuando `product.publicId` existe (los
-// datos reales de /produtos lo tienen desde el Bloque A; FEATURED_PRODUCTS
-// de la landing es estático y no, ver lib/data/products.ts) y cuando el
+// datos reales de /produtos lo tienen desde el Bloque A; los datos estáticos
+// de lib/data/products.ts no) y cuando el
 // producto NO tiene variantes: con variantes hace falta elegir una primero,
 // eso vive en /produtos/{slug} (product-variant-picker.tsx) — agregar "la
 // primera" o "la más barata" en silencio sería inventar la elección del
