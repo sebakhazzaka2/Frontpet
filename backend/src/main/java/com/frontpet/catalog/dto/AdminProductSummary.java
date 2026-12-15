@@ -7,12 +7,9 @@ import java.util.UUID;
  * Producto tal como se ve en la tabla del admin (issue #33, Bloque E) — no
  * existía ningún endpoint de listado para el admin hasta acá, solo
  * {@link ProductSummary} para la grilla pública (que fuerza {@code active =
- * true} y no expone {@code active}/{@code stock}). Sin esos dos campos el
- * admin no puede distinguir productos ocultos ni mostrar el badge de estoque.
+ * true} y no expone {@code active}). Sin ese campo el admin no puede
+ * distinguir productos ocultos.
  *
- * @param stock       cantidad en el producto simple; {@code 0}/irrelevante si
- *                    {@code hasVariants} — el frontend muestra "Com variantes"
- *                    en vez de un número en ese caso
  * @param brandNome   se usa como eyebrow de la card en vez de categoria/espécie
  *                    (que el mock de Stitch sí muestra): agregarlas exigiría
  *                    una segunda query de agregación por fila; brandNome ya
@@ -27,7 +24,6 @@ public record AdminProductSummary(
         BigDecimal priceOriginal,
         String brandNome,
         boolean hasVariants,
-        boolean active,
-        Integer stock
+        boolean active
 ) {
 }

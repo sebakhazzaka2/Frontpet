@@ -173,7 +173,6 @@ class AdminPrivacyControllerTest extends AbstractIntegrationTest {
         product.setNome("Produto Privacy Test");
         product.setSlug("produto-privacy-test-" + UUID.randomUUID());
         product.setPrice(new BigDecimal("20.00"));
-        product.setStock(10);
         product.setActive(true);
         Product saved = productRepository.saveAndFlush(product);
 

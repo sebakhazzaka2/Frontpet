@@ -7,7 +7,7 @@ import com.frontpet.catalog.domain.Product;
 import com.frontpet.catalog.domain.ProductRepository;
 import com.frontpet.catalog.domain.ProductVariant;
 import com.frontpet.catalog.dto.ProductDetail;
-import com.frontpet.catalog.dto.ProductStockCounts;
+import com.frontpet.catalog.dto.ProductCounts;
 import com.frontpet.catalog.dto.ProductSummary;
 import com.frontpet.common.UuidV7;
 import org.junit.jupiter.api.BeforeEach;
@@ -141,35 +141,24 @@ class ProductServiceIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test
-    @DisplayName("countStockSummary: conta ativos e sem estoque, considerando variantes e ignorando inativos")
-    void countsStockSummary() {
-        ProductStockCounts baseline = productService.countStockSummary(TENANT);
+    @DisplayName("countSummary: conta produtos ativos (simples e com variantes) e ignora inativos")
+    void countsSummary() {
+        ProductCounts baseline = productService.countSummary(TENANT);
 
-        persistProduct("Com Estoque", "com-estoque-dashboard", new BigDecimal("10.00")); // stock=10 por defecto
-        Product semEstoqueSimples = persistProduct("Sem Estoque Simples", "sem-estoque-simples-dashboard", new BigDecimal("10.00"));
-        semEstoqueSimples.setStock(0);
-        productRepository.saveAndFlush(semEstoqueSimples);
+        persistProduct("Simples Dashboard", "simples-dashboard", new BigDecimal("10.00"));
 
-        Product comVarianteEmEstoque = persistProduct("Com Variante Em Estoque", "com-variante-estoque-dashboard", null);
-        comVarianteEmEstoque.getVariants().add(variant(comVarianteEmEstoque, "Único", new BigDecimal("10.00")));
-        productRepository.saveAndFlush(comVarianteEmEstoque);
+        Product comVariante = persistProduct("Com Variante Dashboard", "com-variante-dashboard", null);
+        comVariante.getVariants().add(variant(comVariante, "Único", new BigDecimal("10.00")));
+        productRepository.saveAndFlush(comVariante);
 
-        Product semVarianteEmEstoque = persistProduct("Sem Variante Em Estoque", "sem-variante-estoque-dashboard", null);
-        ProductVariant variantSemEstoque = variant(semVarianteEmEstoque, "Único", new BigDecimal("10.00"));
-        variantSemEstoque.setStock(0);
-        semVarianteEmEstoque.getVariants().add(variantSemEstoque);
-        productRepository.saveAndFlush(semVarianteEmEstoque);
+        Product inativo = persistProduct("Inativo Dashboard", "inativo-dashboard", new BigDecimal("10.00"));
+        inativo.setActive(false);
+        productRepository.saveAndFlush(inativo);
 
-        Product inativoSemEstoque = persistProduct("Inativo Sem Estoque", "inativo-sem-estoque-dashboard", new BigDecimal("10.00"));
-        inativoSemEstoque.setStock(0);
-        inativoSemEstoque.setActive(false);
-        productRepository.saveAndFlush(inativoSemEstoque);
+        ProductCounts counts = productService.countSummary(TENANT);
 
-        ProductStockCounts counts = productService.countStockSummary(TENANT);
-
-        // 4 produtos ativos criados (o inativo não conta); 2 sem estoque (o simples e o de variante zerada).
-        assertThat(counts.ativos()).isEqualTo(baseline.ativos() + 4);
-        assertThat(counts.semEstoque()).isEqualTo(baseline.semEstoque() + 2);
+        // 2 produtos ativos criados (o inativo não conta).
+        assertThat(counts.ativos()).isEqualTo(baseline.ativos() + 2);
     }
 
     @Test
@@ -270,7 +259,6 @@ class ProductServiceIntegrationTest extends AbstractIntegrationTest {
         p.setNome(nome);
         p.setSlug(slug);
         p.setPrice(price);
-        p.setStock(10);
         p.setActive(true);
         return productRepository.saveAndFlush(p);
     }
@@ -280,7 +268,6 @@ class ProductServiceIntegrationTest extends AbstractIntegrationTest {
         v.setProduct(product);
         v.setNomeVariante(nome);
         v.setPrice(price);
-        v.setStock(5);
         v.setActive(true);
         return v;
     }

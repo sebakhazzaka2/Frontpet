@@ -6,12 +6,13 @@ import { toast } from 'sonner'
 import { PawPrint, Plus, Search } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { Checkbox } from '@/components/ui/checkbox'
+import { Switch } from '@/components/ui/switch'
 import { Button } from '@/components/ui/button'
 import { ProductFormDialog } from '@/components/admin/product-form-dialog'
 import {
   listAdminProducts,
   getProductForEdit,
-  deactivateProduct,
+  setProductActive,
   type AdminProductSummary,
   type AdminProductDetail,
 } from '@/lib/api/admin-products'
@@ -34,6 +35,7 @@ export function ProductList({ categories, species }: ProductListProps) {
   const [loading, setLoading] = useState(true)
   const [busca, setBusca] = useState('')
   const [incluirInativos, setIncluirInativos] = useState(false)
+  const [togglingId, setTogglingId] = useState<string | null>(null)
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editing, setEditing] = useState<AdminProductDetail | undefined>(undefined)
 
@@ -76,13 +78,22 @@ export function ProductList({ categories, species }: ProductListProps) {
     }
   }
 
-  async function handleDeactivate(publicId: string) {
+  // Interruptor ativo/inativo (ROADMAP 9.10: sin stock, esto es lo que saca un
+  // producto de venta). Ocultar y volver a mostrar usan el mismo endpoint
+  // PUT /admin/products/{id}/active. `togglingId` evita doble toque mientras
+  // la petición está en vuelo.
+  async function handleToggleActive(publicId: string, active: boolean) {
+    setTogglingId(publicId)
     try {
-      await deactivateProduct(publicId)
-      toast.success('Produto ocultado do catálogo.')
+      await setProductActive(publicId, active)
+      toast.success(active ? 'Produto visível no catálogo.' : 'Produto ocultado do catálogo.')
       void load()
     } catch {
-      toast.error('Não foi possível ocultar o produto.')
+      toast.error(
+        active ? 'Não foi possível mostrar o produto.' : 'Não foi possível ocultar o produto.'
+      )
+    } finally {
+      setTogglingId(null)
     }
   }
 
@@ -151,23 +162,14 @@ export function ProductList({ categories, species }: ProductListProps) {
                     {product.hasVariants && 'A partir de '}
                     {product.price != null ? formatPrice(product.price) : '—'}
                   </span>
-                  <span className="rounded-full bg-surface px-2 py-0.5 text-[10px] text-ink-muted">
-                    {product.hasVariants ? 'Com variantes' : `${product.stock ?? 0} em estoque`}
-                  </span>
+                  {product.hasVariants && (
+                    <span className="rounded-full bg-surface px-2 py-0.5 text-[10px] text-ink-muted">
+                      Com variantes
+                    </span>
+                  )}
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <span
-                    className={
-                      product.active ? 'size-2 rounded-full bg-wa' : 'size-2 rounded-full bg-outline'
-                    }
-                  />
-                  <span className="text-caption text-ink-muted">
-                    {product.active ? 'Ativo' : 'Inativo'}
-                  </span>
-                </div>
-
-                <div className="mt-2 flex gap-2">
+                <div className="mt-2 flex items-center justify-between gap-2">
                   <button
                     type="button"
                     onClick={() => openEdit(product.publicId)}
@@ -175,15 +177,15 @@ export function ProductList({ categories, species }: ProductListProps) {
                   >
                     Editar
                   </button>
-                  {product.active && (
-                    <button
-                      type="button"
-                      onClick={() => handleDeactivate(product.publicId)}
-                      className="rounded-md border border-outline px-3 py-1 text-caption text-destructive hover:bg-surface"
-                    >
-                      Ocultar
-                    </button>
-                  )}
+                  <label className="flex items-center gap-2 text-caption text-ink-muted">
+                    {product.active ? 'Ativo' : 'Inativo'}
+                    <Switch
+                      checked={product.active}
+                      disabled={togglingId === product.publicId}
+                      onCheckedChange={(checked) => handleToggleActive(product.publicId, checked)}
+                      aria-label={product.active ? 'Ocultar do catálogo' : 'Mostrar no catálogo'}
+                    />
+                  </label>
                 </div>
               </div>
             </div>

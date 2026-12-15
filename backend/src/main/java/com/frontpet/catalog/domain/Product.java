@@ -58,12 +58,6 @@ public class Product extends Auditable {
     @Column(name = "price_original", precision = 10, scale = 2)
     private BigDecimal priceOriginal;
 
-    // Siempre presente (la columna es NOT NULL DEFAULT 0). Cuando el producto
-    // tiene variantes este campo se ignora: el stock que vale es el de cada
-    // ProductVariant. No es NULL como sí lo es `price` — ojo con la asimetría.
-    @Column(nullable = false)
-    private Integer stock = 0;
-
     @Column(nullable = false)
     private Boolean active = true;
 

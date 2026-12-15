@@ -4,7 +4,7 @@ import com.frontpet.catalog.dto.AdminProductSummary;
 import com.frontpet.catalog.dto.CreateProductRequest;
 import com.frontpet.catalog.dto.OrderLineSnapshot;
 import com.frontpet.catalog.dto.ProductDetail;
-import com.frontpet.catalog.dto.ProductStockCounts;
+import com.frontpet.catalog.dto.ProductCounts;
 import com.frontpet.catalog.dto.ProductSummary;
 import com.frontpet.catalog.dto.ProductVariantUpsertRequest;
 import com.frontpet.catalog.dto.UpdateProductRequest;
@@ -42,7 +42,7 @@ public interface ProductService {
 
     /**
      * Listado del admin (issue #33, Bloque E) — a diferencia de {@link #list},
-     * puede incluir productos inactivos y expone {@code active}/{@code stock}.
+     * puede incluir productos inactivos y expone {@code active}.
      *
      * @param incluirInativos false = solo activos (default); true = todos
      */
@@ -54,9 +54,9 @@ public interface ProductService {
 
     /**
      * Contadores para o mini-dashboard admin (CLAUDE.md §7): total de
-     * produtos ativos e quantos deles estão sem estoque.
+     * produtos ativos.
      */
-    ProductStockCounts countStockSummary(UUID tenantId);
+    ProductCounts countSummary(UUID tenantId);
 
     /** Detalle para {@code /produtos/{slug}}. Lanza si no existe o está inactivo. */
     ProductDetail getBySlug(UUID tenantId, String slug);

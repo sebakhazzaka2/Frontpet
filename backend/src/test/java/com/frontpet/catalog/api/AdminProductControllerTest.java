@@ -128,7 +128,6 @@ class AdminProductControllerTest extends AbstractIntegrationTest {
                   "nome": "Ração Golden Admin 15kg",
                   "descricao": "Descrição de teste",
                   "price": 189.90,
-                  "stock": 20,
                   "categorySlugs": ["racoes"],
                   "speciesSlugs": ["caes"]
                 }
@@ -141,6 +140,7 @@ class AdminProductControllerTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.publicId").isNotEmpty())
                 .andExpect(jsonPath("$.slug").value("racao-golden-admin-15kg"))
                 .andExpect(jsonPath("$.price").value(189.90))
+                .andExpect(jsonPath("$.stock").doesNotExist())
                 .andExpect(jsonPath("$.categories[0].slug").value("racoes"))
                 .andExpect(jsonPath("$.species[0].slug").value("caes"));
     }
@@ -152,8 +152,8 @@ class AdminProductControllerTest extends AbstractIntegrationTest {
                 {
                   "nome": "Ração com Variantes Admin",
                   "variants": [
-                    {"nomeVariante": "3kg", "price": 59.90, "stock": 5},
-                    {"nomeVariante": "15kg", "price": 189.90, "stock": 3}
+                    {"nomeVariante": "3kg", "price": 59.90},
+                    {"nomeVariante": "15kg", "price": 189.90}
                   ]
                 }
                 """;
@@ -276,7 +276,6 @@ class AdminProductControllerTest extends AbstractIntegrationTest {
                 {
                   "nome": "Ciclo Completo Admin",
                   "price": 50.00,
-                  "stock": 10,
                   "categorySlugs": ["racoes"]
                 }
                 """;
@@ -295,7 +294,6 @@ class AdminProductControllerTest extends AbstractIntegrationTest {
                 {
                   "nome": "Ciclo Completo Editado",
                   "price": 75.00,
-                  "stock": 5,
                   "brandNome": "Marca Nova Admin Test",
                   "categorySlugs": ["higiene"]
                 }
@@ -384,7 +382,7 @@ class AdminProductControllerTest extends AbstractIntegrationTest {
     void replaceVariantsConvertsSimpleProductToVariants() throws Exception {
         // Mode-switching simples → variantes (docs/pending-decisions.md §6):
         // PUT /variants sobre un producto SIN variantes ya no es rechazado —
-        // el precio pasa a vivir en la variante, price/stock del producto quedan null/0.
+        // el precio pasa a vivir en la variante, price del producto queda null.
         String createResponse = mockMvc.perform(post("/api/v1/admin/products")
                         .with(SecurityMockMvcRequestPostProcessors.user(admin))
                         .contentType("application/json")
@@ -410,8 +408,8 @@ class AdminProductControllerTest extends AbstractIntegrationTest {
                 {
                   "nome": "Produto Com Variantes Para Editar",
                   "variants": [
-                    {"nomeVariante": "3kg", "price": 59.90, "stock": 5},
-                    {"nomeVariante": "15kg", "price": 189.90, "stock": 3}
+                    {"nomeVariante": "3kg", "price": 59.90},
+                    {"nomeVariante": "15kg", "price": 189.90}
                   ]
                 }
                 """;
@@ -426,8 +424,8 @@ class AdminProductControllerTest extends AbstractIntegrationTest {
 
         String replaceBody = """
                 [
-                  {"id": %d, "nomeVariante": "3kg Reformulado", "price": 65.00, "stock": 8},
-                  {"nomeVariante": "30kg", "price": 349.90, "stock": 2}
+                  {"id": %d, "nomeVariante": "3kg Reformulado", "price": 65.00},
+                  {"nomeVariante": "30kg", "price": 349.90}
                 ]
                 """.formatted(keptVariantId);
 

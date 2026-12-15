@@ -6,7 +6,6 @@ export interface ProductVariant {
   nomeVariante: string
   price: number
   priceOriginal?: number
-  stock: number
 }
 
 // Espejo verificado del DTO real ProductDetail (backend/src/main/java/com/frontpet/
@@ -21,7 +20,6 @@ export interface ProductDetail {
   mainImageUrl?: string
   price?: number
   priceOriginal?: number
-  stock: number
   brandNome?: string
   categories: TaxonRef[]
   species: TaxonRef[]

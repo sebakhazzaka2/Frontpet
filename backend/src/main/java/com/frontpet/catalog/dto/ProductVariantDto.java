@@ -14,14 +14,9 @@ public record ProductVariantDto(
         Long id,
         String nomeVariante,
         BigDecimal price,
-        BigDecimal priceOriginal,
-        Integer stock
+        BigDecimal priceOriginal
 ) {
     public boolean isOnSale() {
         return priceOriginal != null;
-    }
-
-    public boolean isInStock() {
-        return stock != null && stock > 0;
     }
 }

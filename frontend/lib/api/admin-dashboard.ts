@@ -7,10 +7,9 @@ export interface AppointmentCounts {
   aguardandoConfirmacao: number
 }
 
-// Espejo de ProductStockCounts (backend/.../catalog/dto/ProductStockCounts.java).
-export interface ProductStockCounts {
+// Espejo de ProductCounts (backend/.../catalog/dto/ProductCounts.java).
+export interface ProductCounts {
   ativos: number
-  semEstoque: number
 }
 
 // Espejo de AdminDashboardSummary — mini-dashboard operacional (CLAUDE.md §6/§7:
@@ -18,7 +17,7 @@ export interface ProductStockCounts {
 export interface AdminDashboardSummary {
   pedidosPendentes: number
   turnos: AppointmentCounts
-  produtos: ProductStockCounts
+  produtos: ProductCounts
 }
 
 export async function getAdminDashboardSummary() {

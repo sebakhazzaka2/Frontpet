@@ -128,7 +128,6 @@ class PublicCatalogControllerTest extends AbstractIntegrationTest {
         p.setNome(nome);
         p.setSlug(slug);
         p.setPrice(price);
-        p.setStock(10);
         p.setActive(true);
         return productRepository.saveAndFlush(p);
     }

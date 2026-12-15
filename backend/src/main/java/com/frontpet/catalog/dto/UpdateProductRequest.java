@@ -32,7 +32,6 @@ public record UpdateProductRequest(
         String mainImageUrl,
         @PositiveOrZero BigDecimal price,
         @PositiveOrZero BigDecimal priceOriginal,
-        @PositiveOrZero Integer stock,
         String brandNome,
         List<String> categorySlugs,
         List<String> speciesSlugs,

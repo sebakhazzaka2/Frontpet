@@ -35,6 +35,6 @@ public class AdminDashboardController {
         return new AdminDashboardSummary(
                 pedidosPendentes,
                 appointmentService.countsForAdmin(admin.getTenantId()),
-                productService.countStockSummary(admin.getTenantId()));
+                productService.countSummary(admin.getTenantId()));
     }
 }

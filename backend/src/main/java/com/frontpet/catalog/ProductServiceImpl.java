@@ -12,7 +12,7 @@ import com.frontpet.catalog.dto.AdminProductSummary;
 import com.frontpet.catalog.dto.CreateProductRequest;
 import com.frontpet.catalog.dto.OrderLineSnapshot;
 import com.frontpet.catalog.dto.ProductDetail;
-import com.frontpet.catalog.dto.ProductStockCounts;
+import com.frontpet.catalog.dto.ProductCounts;
 import com.frontpet.catalog.dto.ProductSummary;
 import com.frontpet.catalog.dto.ProductVariantDto;
 import com.frontpet.catalog.dto.ProductVariantRequest;
@@ -80,10 +80,9 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional(readOnly = true)
-    public ProductStockCounts countStockSummary(UUID tenantId) {
+    public ProductCounts countSummary(UUID tenantId) {
         long ativos = productRepository.countByTenantIdAndActiveTrue(tenantId);
-        long semEstoque = productRepository.countActiveOutOfStock(tenantId);
-        return new ProductStockCounts(ativos, semEstoque);
+        return new ProductCounts(ativos);
     }
 
     @Override
@@ -167,11 +166,9 @@ public class ProductServiceImpl implements ProductService {
         product.setSlug(generateUniqueSlug(tenantId, request.nome()));
         product.setActive(true);
 
-        // price/stock del producto solo valen cuando NO hay variantes — ver el
-        // comentario de Product.stock sobre esta asimetría con price.
+        // price del producto solo vale cuando NO hay variantes.
         product.setPrice(hasVariants ? null : request.price());
         product.setPriceOriginal(hasVariants ? null : request.priceOriginal());
-        product.setStock(hasVariants ? 0 : (request.stock() != null ? request.stock() : 0));
 
         product.setBrand(resolveBrand(tenantId, request.brandNome()));
         product.getCategories().addAll(resolveCategories(tenantId, request.categorySlugs()));
@@ -183,7 +180,6 @@ public class ProductServiceImpl implements ProductService {
                 variant.setProduct(product);
                 variant.setNomeVariante(variantRequest.nomeVariante());
                 variant.setPrice(variantRequest.price());
-                variant.setStock(variantRequest.stock() != null ? variantRequest.stock() : 0);
                 variant.setActive(true);
                 product.getVariants().add(variant);
             }
@@ -224,7 +220,6 @@ public class ProductServiceImpl implements ProductService {
             // del record (docs/pending-decisions.md §3: antes no existía
             // ninguna forma de sacar un produto de oferta vía API).
             product.setPriceOriginal(request.priceOriginal());
-            product.setStock(request.stock() != null ? request.stock() : 0);
         }
 
         product.setBrand(resolveBrand(tenantId, request.brandNome()));
@@ -258,8 +253,8 @@ public class ProductServiceImpl implements ProductService {
         // issue #33): antes esto rechazaba con 400 si el producto no tenía
         // variantes todavía. Ahora se acepta — es la conversión inversa a la
         // de update() — y al final, si el resultado queda con variantes
-        // activas, el precio pasa a vivir en cada variante (price=null,
-        // stock=0 en el producto).
+        // activas, el precio pasa a vivir en cada variante (price=null
+        // en el producto).
         boolean wasSimple = !product.hasVariants();
 
         Map<Long, ProductVariant> existingById = product.getVariants().stream()
@@ -272,7 +267,6 @@ public class ProductServiceImpl implements ProductService {
                 variant.setProduct(product);
                 variant.setNomeVariante(request.nomeVariante());
                 variant.setPrice(request.price());
-                variant.setStock(request.stock() != null ? request.stock() : 0);
                 variant.setActive(true);
                 product.getVariants().add(variant);
             } else {
@@ -283,7 +277,6 @@ public class ProductServiceImpl implements ProductService {
                 }
                 existing.setNomeVariante(request.nomeVariante());
                 existing.setPrice(request.price());
-                existing.setStock(request.stock() != null ? request.stock() : 0);
                 existing.setActive(true);
                 keptIds.add(request.id());
             }
@@ -308,7 +301,6 @@ public class ProductServiceImpl implements ProductService {
         if (wasSimple) {
             product.setPrice(null);
             product.setPriceOriginal(null);
-            product.setStock(0);
         }
 
         // Sin save() explícito: managed dentro de la transacción.
@@ -456,8 +448,7 @@ public class ProductServiceImpl implements ProductService {
                         v.getId(),
                         v.getNomeVariante(),
                         v.getPrice(),
-                        v.getPriceOriginal(),
-                        v.getStock()))
+                        v.getPriceOriginal()))
                 .toList();
 
         List<TaxonRef> categories = product.getCategories().stream()
@@ -478,7 +469,6 @@ public class ProductServiceImpl implements ProductService {
                 product.getMainImageUrl(),
                 product.getPrice(),
                 product.getPriceOriginal(),
-                product.getStock(),
                 product.getBrand() == null ? null : product.getBrand().getNome(),
                 categories,
                 species,

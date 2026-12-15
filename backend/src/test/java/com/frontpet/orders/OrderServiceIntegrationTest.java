@@ -173,7 +173,6 @@ class OrderServiceIntegrationTest extends AbstractIntegrationTest {
         p.setNome(nome);
         p.setSlug(slug);
         p.setPrice(price);
-        p.setStock(10);
         p.setActive(true);
         return productRepository.saveAndFlush(p);
     }
@@ -190,7 +189,6 @@ class OrderServiceIntegrationTest extends AbstractIntegrationTest {
         v.setProduct(p);
         v.setNomeVariante(variantNome);
         v.setPrice(price);
-        v.setStock(5);
         v.setActive(true);
         p.getVariants().add(v);
 

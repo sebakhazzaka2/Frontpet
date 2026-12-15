@@ -5,7 +5,7 @@ import { Minus, Plus } from 'lucide-react'
 interface QuantityStepperProps {
   quantidade: number
   onChange: (quantidade: number) => void
-  /** Tope superior opcional (stock disponible). Sin límite si no se pasa. */
+  /** Tope superior opcional. Sin límite si no se pasa (los productos no llevan stock, ROADMAP 9.10). */
   max?: number
   min?: number
 }
