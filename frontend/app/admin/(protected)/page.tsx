@@ -50,7 +50,6 @@ export default function AdminDashboardPage() {
               label="Produtos ativos"
               badge="Catálogo"
               value={data.produtos.ativos}
-              sublabel={`${data.produtos.semEstoque} sem estoque`}
               icon={Archive}
               tone="orange"
             />

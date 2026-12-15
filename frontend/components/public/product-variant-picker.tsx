@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { CheckCircle2, Truck } from 'lucide-react'
+import { Truck } from 'lucide-react'
 import { WhatsAppIcon } from '@/components/shared/whatsapp-icon'
 import { AddToCartButton } from '@/components/public/add-to-cart-button'
 import { QuantityStepper } from '@/components/public/quantity-stepper'
@@ -19,7 +19,7 @@ interface ProductVariantPickerProps {
 }
 
 // Tarea 3.9 (issue #19): selector de variante. Client Component porque
-// precio/estoque/CTA dependen de una elección que vive en memoria, no en la
+// precio/CTA dependen de una elección que vive en memoria, no en la
 // URL (a diferencia del filtro de categoría de la 3.7, que sí es
 // bookmarkeable a propósito) — no tiene sentido indexar /produtos/[slug] por
 // tamaño elegido.
@@ -31,7 +31,7 @@ interface ProductVariantPickerProps {
 // <CategoryFilter> (tarea 3.7) — decisión 2026-07-27.
 //
 // `descricao` entra como prop (no queda en el Server Component padre) porque
-// el orden visual real es precio → estoque → descrição → CTA, y las tres
+// el orden visual real es precio → descrição → CTA, y las dos
 // primeras dependen de la misma selección — separarlas partiría el estado.
 //
 // Add-to-cart (issue #29, Bloque A): `quantidade` se resetea a 1 cada vez que
@@ -101,16 +101,6 @@ export function ProductVariantPicker({
 
       <div className="flex flex-col gap-2 rounded-lg border border-outline/30 bg-surface p-4">
         <div className="flex items-center gap-2">
-          <CheckCircle2 className="size-5 shrink-0 text-ink" />
-          <span className="text-label text-ink">
-            {selected
-              ? selected.stock > 0
-                ? 'Em estoque'
-                : 'Fora de estoque'
-              : 'Selecione uma variante para ver o estoque'}
-          </span>
-        </div>
-        <div className="flex items-center gap-2">
           <Truck className="size-5 shrink-0 text-ink" />
           <span className="text-label text-ink">
             Frete grátis para Santana do Livramento e Rivera
@@ -120,11 +110,11 @@ export function ProductVariantPicker({
 
       <p className="text-sm leading-relaxed text-ink-muted">{descricao}</p>
 
-      {selected && selected.stock > 0 && (
-        <QuantityStepper quantidade={quantidade} onChange={setQuantidade} max={selected.stock} />
+      {selected && (
+        <QuantityStepper quantidade={quantidade} onChange={setQuantidade} />
       )}
 
-      {selected && selected.stock > 0 && (
+      {selected && (
         <AddToCartButton
           item={{
             productPublicId,

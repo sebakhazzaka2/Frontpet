@@ -107,7 +107,6 @@ class OrderRateLimitIntegrationTest extends AbstractIntegrationTest {
         p.setNome("Produto Rate Limit Orders");
         p.setSlug("produto-rate-limit-orders-" + UuidV7.generate());
         p.setPrice(new BigDecimal("10.00"));
-        p.setStock(10);
         p.setActive(true);
         return p;
     }

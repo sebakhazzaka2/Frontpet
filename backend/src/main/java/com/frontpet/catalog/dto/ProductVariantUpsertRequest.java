@@ -18,7 +18,6 @@ import java.math.BigDecimal;
 public record ProductVariantUpsertRequest(
         Long id,
         @NotBlank String nomeVariante,
-        @NotNull @PositiveOrZero BigDecimal price,
-        @PositiveOrZero Integer stock
+        @NotNull @PositiveOrZero BigDecimal price
 ) {
 }

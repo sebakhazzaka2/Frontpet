@@ -24,11 +24,13 @@ public record ManualAppointmentResult(
         String clienteNome,
         String clienteTelefone,
         String petNome,
+        String petRaca,
         String baseServiceNome,
         List<String> addonsNomes,
         BigDecimal totalPriceSnapshot,
         Integer totalDurationMinutes,
         Boolean tempoExtra,
+        String observacoes,
         List<String> avisos
 ) {
 }

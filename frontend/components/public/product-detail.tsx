@@ -1,6 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { CheckCircle2, ChevronRight, PawPrint, Truck } from 'lucide-react'
+import { ChevronRight, PawPrint, Truck } from 'lucide-react'
 import { ProductVariantPicker } from '@/components/public/product-variant-picker'
 import { SimpleProductActions } from '@/components/public/simple-product-actions'
 import { ProductViewTracker } from '@/components/public/product-view-tracker'
@@ -20,7 +20,7 @@ interface ProductDetailViewProps {
 //   <ProductCard>, ADR 013).
 //
 // Selector de cantidad + add-to-cart (issue #29, Bloque A — resuelve el TODO
-// que dejó la 3.9): el bloque precio/estoque/descrição/CTA para el caso SIN
+// que dejó la 3.9): el bloque precio/descrição/CTA para el caso SIN
 // variantes se delega a <SimpleProductActions>, misma razón que
 // <ProductVariantPicker> para el caso CON variantes — cuando
 // `product.variants.length > 0`, `price` viene null del backend.
@@ -118,12 +118,6 @@ export function ProductDetailView({ product }: ProductDetailViewProps) {
 
               <div className="flex flex-col gap-2 rounded-lg border border-outline/30 bg-surface p-4">
                 <div className="flex items-center gap-2">
-                  <CheckCircle2 className="size-5 shrink-0 text-ink" />
-                  <span className="text-label text-ink">
-                    {product.stock > 0 ? 'Em estoque' : 'Fora de estoque'}
-                  </span>
-                </div>
-                <div className="flex items-center gap-2">
                   <Truck className="size-5 shrink-0 text-ink" />
                   <span className="text-label text-ink">
                     Frete grátis para Santana do Livramento e Rivera
@@ -139,7 +133,6 @@ export function ProductDetailView({ product }: ProductDetailViewProps) {
                 productNome={product.nome}
                 productImageUrl={product.mainImageUrl}
                 price={product.price!}
-                stock={product.stock}
               />
             </>
           )}

@@ -97,6 +97,20 @@ class AdminManualAppointmentControllerTest extends AbstractIntegrationTest {
     }
 
     @Test
+    @DisplayName("POST /admin/appointments devuelve petRaca y observacoes enviados")
+    void manualReturnsRacaAndObservacoes() throws Exception {
+        String body = bodyFor(proximaQuarta(), "10:00")
+                .replace("\"petNome\": \"Rex\"", "\"petNome\": \"Rex\", \"petRaca\": \"Poodle\", \"observacoes\": \"Alérgico a perfume\"");
+        mockMvc.perform(post("/api/v1/admin/appointments")
+                        .with(SecurityMockMvcRequestPostProcessors.user(admin))
+                        .contentType("application/json")
+                        .content(body))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.petRaca").value("Poodle"))
+                .andExpect(jsonPath("$.observacoes").value("Alérgico a perfume"));
+    }
+
+    @Test
     @DisplayName("POST /admin/appointments que supera capacidade persiste com aviso, não 409")
     void manualOverCapacityPersistsWithWarning() throws Exception {
         LocalDate quarta = proximaQuarta();

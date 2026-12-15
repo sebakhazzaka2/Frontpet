@@ -1,7 +1,7 @@
 package com.frontpet.dashboard.dto;
 
 import com.frontpet.booking.dto.AppointmentCounts;
-import com.frontpet.catalog.dto.ProductStockCounts;
+import com.frontpet.catalog.dto.ProductCounts;
 
 /**
  * Mini-dashboard operacional do admin (CLAUDE.md §6/§7, ROADMAP tarea 7.1/7.3).
@@ -13,6 +13,6 @@ import com.frontpet.catalog.dto.ProductStockCounts;
 public record AdminDashboardSummary(
         long pedidosPendentes,
         AppointmentCounts turnos,
-        ProductStockCounts produtos
+        ProductCounts produtos
 ) {
 }

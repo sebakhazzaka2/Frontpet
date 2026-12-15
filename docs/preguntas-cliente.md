@@ -111,8 +111,8 @@ se cargan desde `/admin/servicos`). **Banho Antisséptico** sigue como adicional
 ---
 
 **2.2 — Capacidad en paralelo** ✅ (cambiada el 2026-11-16)
-> **2026-11-16: ya no se pueden atender 2 baños a la vez → la capacidad pasa a 1.** Pendiente de
-> aplicar en `tenants.config` (`docs/reunion-2026-11-07.md` §4.2).
+> **2026-11-16: ya no se pueden atender 2 baños a la vez → la capacidad pasa a 1.** Aplicado en
+> producción el 2026-11-18 (`tenants.config`; `docs/reunion-2026-11-07.md` §4.2).
 >
 > Antes: 2 animales simultáneos para cualquier servicio.
 > Hay 1 perro extra por horario (solo mañana) pero no es el foco del MVP.

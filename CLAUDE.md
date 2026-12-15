@@ -186,6 +186,9 @@ No violarlas sin discutir primero:
 - ❌ **No hardcodear lógica de petshop** — lo específico de FrontPet va en flag de `tenant.config`
 - ❌ **No publicar contenido inventado** en el sitio público (testimonios, métricas, productos, precios): los datos de
   ejemplo viven solo en dev o en `seed-dev/`; si falta el dato real, la sección se oculta (ADR 025; `pending-decisions.md` §15 y §30)
+- ❌ **No crear datos de prueba en producción sin marcarlos**: nombre de cliente, de pet, de producto y de marca con
+  prefijo `ZZ-TEST`, y teléfonos `(55) 90000-000X`. Así `docs/limpieza-datos-prueba.sql` los encuentra y no se
+  mezclan con los reales ni inflan los conteos del dashboard (`docs/checklist-prueba-prod.md` §0)
 - ❌ **No estados de pedido más allá de `PENDING/CONFIRMED/CANCELLED`**
 - ❌ **No auth de clientes finales** — solo admin tiene login en MVP1
 - ❌ **No lazy loading de ORM sin pensar** — preferir queries explícitos

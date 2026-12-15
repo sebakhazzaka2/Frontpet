@@ -10,10 +10,9 @@
 // mentir en la pantalla. El "top productos" real queda para el dashboard admin (7.3).
 //
 // `publicId` opcional (issue #29, Bloque A): agregado a ProductSummary.java para que
-// <AddToCartButton> sepa qué producto agregar. Es opcional porque FEATURED_PRODUCTS
-// (abajo) es data estática de landing sin producto real detrás (ADR 017) — sin
-// publicId, <ProductCard> no ofrece "Adicionar à sacola" ahí y mantiene el CTA de
-// WhatsApp que ya tenía, sin inventar un id que no existe en el catálogo real.
+// <AddToCartButton> sepa qué producto agregar. Es opcional: sin publicId,
+// <ProductCard> no ofrece "Adicionar à sacola" y mantiene el CTA de WhatsApp, sin
+// inventar un id que no existe en el catálogo real.
 export interface Product {
   publicId?: string
   slug: string
@@ -37,28 +36,3 @@ export const PRODUCT_CATEGORIES = [
 
 export type ProductCategory = (typeof PRODUCT_CATEGORIES)[number]
 
-// Productos destacados de la landing. Estáticos en Sprint 2 por diseño (ADR 017,
-// la landing no consume backend) — a diferencia de /produtos (tarea 3.6), que sí
-// fetchea la API real vía lib/api/products.ts.
-export const FEATURED_PRODUCTS: Product[] = [
-  {
-    slug: 'racao-premium-adulto-15kg',
-    nome: 'Ração Premium Adulto 15kg',
-    price: 185.0,
-  },
-  {
-    slug: 'mordedor-interativo-resistente',
-    nome: 'Mordedor Interativo Resistente',
-    price: 42.9,
-  },
-  {
-    slug: 'guia-e-coleira-premium-soft',
-    nome: 'Guia e Coleira Premium Soft',
-    price: 89.0,
-  },
-  {
-    slug: 'cama-nuvem-luxo-ultra-macia',
-    nome: 'Cama Nuvem Luxo Ultra Macia',
-    price: 159.9,
-  },
-]

@@ -38,7 +38,6 @@ interface VariantRow {
   id?: number
   nomeVariante: string
   price: string
-  stock: string
 }
 
 // Tarea 4.12 (issue #33) — port de "Cadastrar Novo Produto" (modal do mock de
@@ -81,13 +80,11 @@ export function ProductFormDialog({
   const [priceOriginal, setPriceOriginal] = useState(
     product?.priceOriginal != null ? String(product.priceOriginal) : ''
   )
-  const [stock, setStock] = useState(product?.stock != null ? String(product.stock) : '0')
   const [variants, setVariants] = useState<VariantRow[]>(
     product?.variants.map((v) => ({
       id: v.id,
       nomeVariante: v.nomeVariante,
       price: String(v.price),
-      stock: String(v.stock),
     })) ?? []
   )
   const [saving, setSaving] = useState(false)
@@ -98,7 +95,7 @@ export function ProductFormDialog({
   }
 
   function addVariantRow() {
-    setVariants((rows) => [...rows, { nomeVariante: '', price: '', stock: '0' }])
+    setVariants((rows) => [...rows, { nomeVariante: '', price: '' }])
   }
 
   function removeVariantRow(index: number) {
@@ -154,13 +151,11 @@ export function ProductFormDialog({
           speciesSlugs,
           price: mode === 'simple' ? Number(price) : undefined,
           priceOriginal: mode === 'simple' && priceOriginal ? Number(priceOriginal) : undefined,
-          stock: mode === 'simple' ? Number(stock || 0) : undefined,
           variants:
             mode === 'variants'
               ? variants.map((v) => ({
                   nomeVariante: v.nomeVariante,
                   price: Number(v.price),
-                  stock: Number(v.stock || 0),
                 }))
               : undefined,
         })
@@ -171,7 +166,7 @@ export function ProductFormDialog({
         // variantes exige DOS llamadas — el PUT general todavía valida el
         // invariante "simple" (manda el price actual sin cambiar), y recién
         // el PUT /variants de después es el que realmente hace la
-        // conversión (pone price=null, stock=0 en el producto). Convertir a
+        // conversión (pone price=null en el producto). Convertir a
         // simple es UNA sola llamada: mandar price ya dispara todo en el
         // PUT general (soft-delete de variantes incluido).
         await updateProduct(product.publicId, {
@@ -184,7 +179,6 @@ export function ProductFormDialog({
           price:
             mode === 'simple' ? Number(price) : convertingToVariants ? (product.price ?? 0) : undefined,
           priceOriginal: mode === 'simple' && priceOriginal ? Number(priceOriginal) : undefined,
-          stock: mode === 'simple' ? Number(stock || 0) : undefined,
         })
 
         if (mode === 'variants') {
@@ -192,7 +186,6 @@ export function ProductFormDialog({
             id: v.id,
             nomeVariante: v.nomeVariante,
             price: Number(v.price),
-            stock: Number(v.stock || 0),
           }))
           await replaceProductVariants(product.publicId, upsert)
         }
@@ -307,7 +300,7 @@ export function ProductFormDialog({
           </div>
 
           {mode === 'simple' ? (
-            <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
+            <div className="grid grid-cols-2 gap-4">
               <div className="flex flex-col gap-1.5">
                 <label className="text-label text-ink-muted" htmlFor="price">
                   Preço (R$)
@@ -332,17 +325,6 @@ export function ProductFormDialog({
                   inputMode="decimal"
                 />
               </div>
-              <div className="flex flex-col gap-1.5">
-                <label className="text-label text-ink-muted" htmlFor="stock">
-                  Estoque
-                </label>
-                <Input
-                  id="stock"
-                  value={stock}
-                  onChange={(e) => setStock(e.target.value)}
-                  inputMode="numeric"
-                />
-              </div>
             </div>
           ) : (
             <div className="flex flex-col gap-3">
@@ -363,14 +345,6 @@ export function ProductFormDialog({
                       value={row.price}
                       onChange={(e) => updateVariantRow(index, { price: e.target.value })}
                       inputMode="decimal"
-                    />
-                  </div>
-                  <div className="flex w-24 flex-col gap-1">
-                    <label className="text-caption text-ink-muted">Estoque</label>
-                    <Input
-                      value={row.stock}
-                      onChange={(e) => updateVariantRow(index, { stock: e.target.value })}
-                      inputMode="numeric"
                     />
                   </div>
                   <button

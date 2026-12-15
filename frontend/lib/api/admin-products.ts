@@ -3,8 +3,8 @@ import type { PageResponse, TaxonRef } from './client'
 
 // Espejo de AdminProductSummary (backend/.../catalog/dto/AdminProductSummary.java,
 // issue #33) — a diferencia de Product (lib/data/products.ts, catálogo público),
-// expone `active` y `stock`: el admin necesita distinguir ocultos y ver estoque,
-// cosas que la grilla pública no muestra.
+// expone `active`: el admin necesita distinguir ocultos, cosa que la grilla
+// pública no muestra. Los productos ya no llevan stock (ROADMAP 9.10).
 export interface AdminProductSummary {
   publicId: string
   slug: string
@@ -15,7 +15,6 @@ export interface AdminProductSummary {
   brandNome?: string
   hasVariants: boolean
   active: boolean
-  stock?: number
 }
 
 // Espejo de ProductVariantDto (backend/.../catalog/dto/ProductVariantDto.java).
@@ -24,9 +23,7 @@ export interface ProductVariantDetail {
   nomeVariante: string
   price: number
   priceOriginal?: number
-  stock: number
   onSale: boolean
-  inStock: boolean
 }
 
 // Espejo de ProductDetail (backend/.../catalog/dto/ProductDetail.java) — el
@@ -40,7 +37,6 @@ export interface AdminProductDetail {
   mainImageUrl?: string
   price?: number
   priceOriginal?: number
-  stock: number
   brandNome?: string
   categories: TaxonRef[]
   species: TaxonRef[]
@@ -53,7 +49,6 @@ export interface AdminProductDetail {
 export interface ProductVariantRequest {
   nomeVariante: string
   price: number
-  stock?: number
 }
 
 // Espejo de CreateProductRequest.
@@ -63,7 +58,6 @@ export interface CreateProductRequest {
   mainImageUrl?: string
   price?: number
   priceOriginal?: number
-  stock?: number
   brandNome?: string
   categorySlugs?: string[]
   speciesSlugs?: string[]
@@ -79,7 +73,6 @@ export interface UpdateProductRequest {
   mainImageUrl?: string
   price?: number
   priceOriginal?: number
-  stock?: number
   brandNome?: string
   categorySlugs?: string[]
   speciesSlugs?: string[]
@@ -91,7 +84,6 @@ export interface ProductVariantUpsertRequest {
   id?: number
   nomeVariante: string
   price: number
-  stock?: number
 }
 
 // Espejo de PresignedUploadRequest/Response (backend/.../catalog/dto/, ADR 018).

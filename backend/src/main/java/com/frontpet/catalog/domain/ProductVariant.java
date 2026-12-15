@@ -32,9 +32,6 @@ public class ProductVariant extends Auditable {
     private BigDecimal priceOriginal;
 
     @Column(nullable = false)
-    private Integer stock = 0;
-
-    @Column(nullable = false)
     private Boolean active = true;
 
     public boolean isOnSale() {

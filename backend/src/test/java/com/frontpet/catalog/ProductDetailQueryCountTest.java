@@ -54,14 +54,12 @@ class ProductDetailQueryCountTest extends AbstractIntegrationTest {
         p.setTenantId(TENANT);
         p.setNome("Ração com Muitas Variantes");
         p.setSlug("racao-muitas-variantes");
-        p.setStock(0);
         p.setActive(true);
         for (int i = 1; i <= 8; i++) {
             ProductVariant v = new ProductVariant();
             v.setProduct(p);
             v.setNomeVariante(i + "kg");
             v.setPrice(new BigDecimal("10.00").multiply(BigDecimal.valueOf(i)));
-            v.setStock(5);
             v.setActive(true);
             p.getVariants().add(v);
         }

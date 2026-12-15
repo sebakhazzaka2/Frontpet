@@ -28,7 +28,7 @@ export async function LocationMap() {
       <div className="mx-auto max-w-content">
         <SectionHeading
           align="center"
-          eyebrow="04 — Venha nos visitar"
+          eyebrow="Venha nos visitar"
           titulo="Onde estamos"
           descricao="Estamos em Santana do Livramento. Chegue sem pressa — seu pet é bem-vindo."
         />

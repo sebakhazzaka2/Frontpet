@@ -122,6 +122,23 @@ class AdminAppointmentControllerTest extends AbstractIntegrationTest {
     }
 
     @Test
+    @DisplayName("GET /admin/appointments devuelve petRaca y observacoes cuando existen, null cuando no")
+    void listsRacaAndObservacoes() throws Exception {
+        Appointment conDatos = turno(proximaQuarta(), LocalTime.of(10, 0), AppointmentStatus.PENDING);
+        conDatos.setPetRaca("Poodle");
+        conDatos.setObservacoes("Pet nervoso\nNão gosta do secador");
+        appointmentRepository.save(conDatos);
+        turno(proximaQuarta(), LocalTime.of(14, 0), AppointmentStatus.PENDING);
+
+        mockMvc.perform(get("/api/v1/admin/appointments").with(SecurityMockMvcRequestPostProcessors.user(admin)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].petRaca").value("Poodle"))
+                .andExpect(jsonPath("$[0].observacoes").value("Pet nervoso\nNão gosta do secador"))
+                .andExpect(jsonPath("$[1].petRaca").value(org.hamcrest.Matchers.nullValue()))
+                .andExpect(jsonPath("$[1].observacoes").value(org.hamcrest.Matchers.nullValue()));
+    }
+
+    @Test
     @DisplayName("PATCH /status de PENDING a CONFIRMED sella confirmed_at")
     void confirmsAppointment() throws Exception {
         Appointment appointment = turno(proximaQuarta(), LocalTime.of(10, 0), AppointmentStatus.PENDING);

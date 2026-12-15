@@ -12,11 +12,13 @@ export interface AdminAppointmentDetail {
   clienteNome: string
   clienteTelefone: string
   petNome: string
+  petRaca?: string | null
   baseServiceNome: string
   addonsNomes: string[]
   totalPriceSnapshot: number
   totalDurationMinutes: number
   tempoExtra: boolean
+  observacoes?: string | null
 }
 
 interface ListAdminAppointmentsParams {

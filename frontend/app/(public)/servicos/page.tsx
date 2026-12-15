@@ -6,6 +6,7 @@ import { ServiceOfferingCard } from '@/components/public/service-offering-card'
 import { FaqAccordion, type FaqItem } from '@/components/public/faq-accordion'
 import { SectionHeading } from '@/components/public/section-heading'
 import { BUSINESS_HOURS_DISPLAY, SITE_CITY } from '@/lib/data/site'
+import { sortAddons } from '@/lib/booking-addons'
 
 export const metadata: Metadata = {
   title: 'Serviços',
@@ -51,7 +52,7 @@ export const dynamic = 'force-dynamic'
 export default async function ServicosPage() {
   const services = await listServices()
   const banhosBase = services.filter((service) => service.type === 'BASE')
-  const adicionais = services.filter((service) => service.type === 'ADDON')
+  const adicionais = sortAddons(services.filter((service) => service.type === 'ADDON'))
 
   return (
     <div>

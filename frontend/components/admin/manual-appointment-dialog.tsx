@@ -18,6 +18,7 @@ import { listServices } from '@/lib/api/services'
 import { createManualAppointment } from '@/lib/api/admin-appointments'
 import type { Porte } from '@/lib/api/services'
 import { ApiFetchError } from '@/lib/api/client'
+import { FREE_ADDON_LABEL, isFreeAddon, sortAddons } from '@/lib/booking-addons'
 
 interface ManualAppointmentDialogProps {
   open: boolean
@@ -65,7 +66,7 @@ export function ManualAppointmentDialog({
   const [error, setError] = useState<string | null>(null)
 
   const baseServices = servicesQuery.data?.filter((s) => s.type === 'BASE') ?? []
-  const addons = servicesQuery.data?.filter((s) => s.type === 'ADDON') ?? []
+  const addons = sortAddons(servicesQuery.data?.filter((s) => s.type === 'ADDON') ?? [], porte)
 
   function resetForm() {
     setPorte('M')
@@ -203,6 +204,9 @@ export function ManualAppointmentDialog({
                       onCheckedChange={() => toggleAddon(addon.id)}
                     />
                     {addon.nome}
+                    {isFreeAddon(addon, porte) && (
+                      <span className="text-caption text-ink-muted">({FREE_ADDON_LABEL})</span>
+                    )}
                   </label>
                 ))}
               </div>

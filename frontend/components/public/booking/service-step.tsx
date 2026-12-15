@@ -1,14 +1,9 @@
-import { PawPrint } from 'lucide-react'
 import { cn, formatPrice } from '@/lib/utils'
 import type { Porte, ServiceOfferingDetail } from '@/lib/api/services'
+import { FREE_ADDON_LABEL, isFreeAddon } from '@/lib/booking-addons'
 import { ComboSummary } from './combo-summary'
 
-const PORTES: { value: Porte; iconSize: number }[] = [
-  { value: 'P', iconSize: 20 },
-  { value: 'M', iconSize: 24 },
-  { value: 'G', iconSize: 28 },
-  { value: 'GG', iconSize: 32 },
-]
+const PORTES: Porte[] = ['P', 'M', 'G', 'GG']
 
 interface ServiceStepProps {
   baseServices: ServiceOfferingDetail[]
@@ -51,22 +46,18 @@ export function ServiceStep({
         <h2 className="mb-2 text-h3 font-display text-navy">1. Qual o porte do seu pet?</h2>
         <p className="mb-4 text-caption text-ink-muted">Os valores e tempos de duração variam conforme o tamanho.</p>
         <div className="flex justify-between gap-2">
-          {PORTES.map(({ value, iconSize }) => (
+          {PORTES.map((value) => (
             <button
               key={value}
               type="button"
               onClick={() => onPorteChange(value)}
               aria-pressed={porte === value}
               className={cn(
-                'flex flex-1 flex-col items-center justify-center gap-1 rounded-lg border p-3 transition-all',
+                'flex min-h-12 flex-1 items-center justify-center rounded-lg border p-3 text-label font-semibold transition-all',
                 porte === value ? 'border-navy bg-navy text-white' : 'border-outline hover:bg-hover',
               )}
             >
-              {/* pointer-events-none: sin esto, el SVG (no el <button>) puede
-                  quedar como target del tap en Safari/WebKit — un toque
-                  centrado en el ícono no dispara el onClick del padre. */}
-              <PawPrint className="pointer-events-none" style={{ width: iconSize, height: iconSize }} aria-hidden />
-              <span className="pointer-events-none text-label font-bold">{value}</span>
+              {value}
             </button>
           ))}
         </div>
@@ -134,7 +125,7 @@ export function ServiceStep({
                     <p className="text-sm font-medium text-ink">{service.nome}</p>
                     {pricing && (
                       <p className="text-[10px] text-ink-muted">
-                        + {formatPrice(pricing.price)}
+                        {isFreeAddon(service, porte) ? FREE_ADDON_LABEL : `+ ${formatPrice(pricing.price)}`}
                         {pricing.durationMinutes > 0 ? ` · + ${pricing.durationMinutes} min` : ''}
                       </p>
                     )}

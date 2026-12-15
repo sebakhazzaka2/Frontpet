@@ -31,7 +31,6 @@ public record ProductDetail(
         String mainImageUrl,
         BigDecimal price,
         BigDecimal priceOriginal,
-        Integer stock,
         String brandNome,
         List<TaxonRef> categories,
         List<TaxonRef> species,

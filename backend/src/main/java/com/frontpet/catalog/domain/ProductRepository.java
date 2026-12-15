@@ -90,9 +90,9 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     /**
      * Listado del admin (issue #33, Bloque E) — a diferencia de
      * {@link #findSummaries}, no filtra {@code active} incondicionalmente: lo
-     * hace opcional vía {@code incluirInativos}, y expone {@code active} y
-     * {@code stock} directo (el admin necesita distinguir productos ocultos y
-     * ver el estoque, cosas que la grilla pública no muestra).
+     * hace opcional vía {@code incluirInativos}, y expone {@code active}
+     * directo (el admin necesita distinguir productos ocultos, cosa que la
+     * grilla pública no muestra).
      *
      * @param incluirInativos false = solo activos (default del admin); true =
      *                        activos + inactivos
@@ -113,8 +113,7 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
                     SELECT 1 FROM ProductVariant v2
                     WHERE v2.product = p AND v2.active = true
                 ) THEN TRUE ELSE FALSE END,
-                p.active,
-                p.stock
+                p.active
             )
             FROM Product p
             LEFT JOIN p.brand b
@@ -147,30 +146,10 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     );
 
     /**
-     * Conteo para o mini-dashboard admin ({@code ProductService.countStockSummary}):
+     * Conteo para o mini-dashboard admin ({@code ProductService.countSummary}):
      * total de produtos ativos.
      */
     long countByTenantIdAndActiveTrue(UUID tenantId);
-
-    /**
-     * Produtos ativos com estoque efetivo zero. "Efetivo" porque
-     * {@code p.stock} só vale quando o produto NÃO tem variantes (Product.stock);
-     * quando tem, o que importa é se alguma variante ativa tem {@code stock>0}.
-     */
-    @Query("""
-            SELECT COUNT(p) FROM Product p
-            WHERE p.tenantId = :tenantId
-              AND p.active = true
-              AND NOT EXISTS (
-                    SELECT 1 FROM ProductVariant v
-                    WHERE v.product = p AND v.active = true AND v.stock > 0
-              )
-              AND (p.stock = 0 OR EXISTS (
-                    SELECT 1 FROM ProductVariant v2
-                    WHERE v2.product = p AND v2.active = true
-              ))
-            """)
-    long countActiveOutOfStock(@Param("tenantId") UUID tenantId);
 
     /**
      * Detalle del producto para {@code /produtos/{slug}}.

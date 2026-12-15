@@ -54,8 +54,8 @@ function formatHora(iso: string): string {
 // Sem "Reagendar" nem "Nota Interna" (o mock de Stitch "Detalhe do
 // Agendamento" traz os dois): nenhum tem backing real — reagendar é Fase 2
 // (ADR 008), não existe coluna de nota interna em `appointments`. Sem idade
-// do pet também ("3 anos" no mock): `petRaca` é o único dado extra que existe
-// no DTO, não há campo de idade.
+// do pet também ("3 anos" no mock): não há campo de idade. Raça e observações
+// (opcionais) vêm do DTO e só aparecem quando preenchidas.
 export function AppointmentDetailPanel({
   appointment,
   onStatusChange,
@@ -101,8 +101,20 @@ export function AppointmentDetailPanel({
 
       <div className="mb-6">
         <h3 className="mb-2 text-label uppercase tracking-wider text-ink-muted">Pet</h3>
-        <p className="text-sm text-ink">{appointment.petNome}</p>
+        <p className="text-sm text-ink">
+          {appointment.petNome}
+          {appointment.petRaca?.trim() && (
+            <span className="text-ink-muted"> · {appointment.petRaca.trim()}</span>
+          )}
+        </p>
       </div>
+
+      {appointment.observacoes?.trim() && (
+        <div className="mb-6">
+          <h3 className="mb-2 text-label uppercase tracking-wider text-ink-muted">Observações</h3>
+          <p className="whitespace-pre-line text-sm text-ink">{appointment.observacoes.trim()}</p>
+        </div>
+      )}
 
       <div className="mb-6 flex-1">
         <h3 className="mb-2 text-label uppercase tracking-wider text-ink-muted">

@@ -46,12 +46,13 @@ commitear (ver abajo).
 
 Detalle y hallazgos en `docs/reunion-2026-11-07.md` §4; tareas 9.1 a 9.9 en el colchón (Sprint 9) del
 `ROADMAP.md`:
-- Capacidad de 2 a 1 (un `UPDATE` en `tenants.config`, no hay pantalla de admin).
+- Capacidad de 2 a 1: **aplicada en producción el 2026-11-18** (`UPDATE` en `tenants.config`; no hay pantalla de admin).
 - Raça y observaciones del pet no se ven en el detalle del turno (se guardan, no se muestran).
 - Teléfonos de Uruguay mal normalizados (backend y frontend, y clave de la anonimización LGPD).
 - Mensaje del pedido al revés, entrega siempre gratis y falta la forma de pago.
 - Quitar la patita del selector de tamaño del wizard.
-- Banho Antisséptico: adicional sin costo (R$ 0), +10 min, primero en la lista (decidido el 2026-11-16).
+- Banho Antisséptico: adicional sin costo (R$ 0) y +10 min, **ya aplicado en producción (2026-11-18)**. Falta
+  el frontend (ROADMAP 9.7): etiqueta "Opcional · sem custo", primero en la lista y que el admin acepte precio 0.
 - Horarios liberados a mano (§31): decidido liberar **rangos de horario**, con la pantalla de admin
   desktop-first (mobile después); el diseño se planifica al desarrollarlo.
 

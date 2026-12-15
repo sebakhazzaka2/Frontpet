@@ -210,8 +210,8 @@ public class AppointmentServiceImpl implements AppointmentService {
         return new ManualAppointmentResult(
                 detail.publicId(), detail.status(), detail.startAt(), detail.endAt(),
                 detail.clienteNome(), detail.clienteTelefone(), detail.petNome(),
-                detail.baseServiceNome(), detail.addonsNomes(), detail.totalPriceSnapshot(),
-                detail.totalDurationMinutes(), detail.tempoExtra(), avisos);
+                detail.petRaca(), detail.baseServiceNome(), detail.addonsNomes(), detail.totalPriceSnapshot(),
+                detail.totalDurationMinutes(), detail.tempoExtra(), detail.observacoes(), avisos);
     }
 
     @Override
@@ -446,11 +446,13 @@ public class AppointmentServiceImpl implements AppointmentService {
                         a.getClienteNome(),
                         a.getClienteTelefone(),
                         a.getPetNome(),
+                        a.getPetRaca(),
                         nomes.getOrDefault(a.getBaseService().getId(), "Serviço"),
                         a.getAddons().stream().map(l -> nomes.getOrDefault(l.getServiceId(), "Adicional")).toList(),
                         a.getTotalPriceSnapshot(),
                         a.getTotalDurationMinutes(),
-                        a.getTempoExtra()))
+                        a.getTempoExtra(),
+                        a.getObservacoes()))
                 .toList();
     }
 
