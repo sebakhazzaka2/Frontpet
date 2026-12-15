@@ -19,6 +19,9 @@ Recorrido de punta a punta sobre `https://frontpet.com.br` y `https://api.frontp
 
 ### Reglas de marcado (para que el SQL pueda limpiar)
 
+Valen para **cualquier** prueba en producción, no solo para esta corrida (CLAUDE.md §6). Los datos de prueba
+creados antes de la regla (9 turnos y 1 pedido) se renombraron con el prefijo el 2026-11-18.
+
 | Dato | Cómo marcarlo |
 |---|---|
 | Nombre del cliente (pedido / turno) | Empieza con `ZZ-TEST` → `ZZ-TEST Ana` |

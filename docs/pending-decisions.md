@@ -798,7 +798,13 @@ hardening, junto con cualquier otra revisión de seguridad más profunda que se 
 
 ---
 
-## 27. El stock de productos nunca se descuenta automáticamente — ni al crear el pedido, ni al confirmarlo
+## 27. El stock de productos nunca se descuenta automáticamente — ni al crear el pedido, ni al confirmarlo — SIN EFECTO (2026-12-15): se quita el stock
+
+> **Resuelto el 2026-12-15 (ROADMAP 9.10).** El cliente confirmó que no quiere llevar stock en el sistema. Se
+> quitó el campo del código (admin, catálogo público y dashboard): todo producto activo se puede pedir y para
+> sacar uno de venta se usa el interruptor `active`. Las columnas `products.stock` y `product_variants.stock`
+> **siguen en la base** (`NOT NULL DEFAULT 0`) y simplemente no se usan; borrarlas es una limpieza posterior
+> con su propia migración. Lo que sigue es el análisis original, que ya no aplica.
 
 **Estado**: detectado 2026-09-03 revisando el flujo de checkout con Sebastián, al arrancar
 Sprint 7. No es un bug de timing (algo que descuenta en el momento equivocado) — es que **no
@@ -954,8 +960,9 @@ nunca se hizo el swap a la API; §14 anota lo mismo para `SERVICES_PREVIEW`, per
    (CLAUDE.md §7).
 3. Provisorio, hasta que el catálogo real esté cargado: ocultar la sección.
 
-**Recomendación**: la 3 ya, para que no salga contenido falso, y la 1 apenas esté cargado el catálogo.
-La 2 solo si el cliente pide elegir cuáles se destacan.
+**Decidido el 2026-11-18** (Sebastián): se oculta la sección ya (opción 3) y después se hace el interruptor
+`featured` para que el cliente elija cuáles destaca (opción 2; ROADMAP 9.6b). Como sale del MVP1
+(CLAUDE.md §7), hay que confirmarlo con el cliente.
 
 **Dónde impacta**: la home pública, que es lo primero que ve el cliente en la reunión.
 
@@ -1023,3 +1030,27 @@ contenedor anterior sigue sirviendo y alcanza con reintentar el deploy.
 **Mitigación propuesta**: servir las fuentes desde el repo con `next/font/local`. Fredoka y Plus Jakarta Sans
 tienen licencia OFL, así que se pueden autoalojar, y se elimina la dependencia de Google Fonts en el build.
 Requiere actualizar el ADR 014 y `docs/design-system.md` si citan `next/font/google`.
+
+**Se repitió el 2026-12-15 en local** (Next 16.3.8, `pnpm dev`): borrar `frontend/.next/cache` no alcanzó en el
+primer intento; la secuencia que sirve es borrar `.next` entero, o arrancar con `next dev --webpack`. Sube la
+prioridad de autoalojar las fuentes.
+
+---
+
+## 33. Modalidad "Retirada" en el checkout: pedir horario no tiene sentido, y quizás la modalidad entera sobra (idea de Sebastián, 2026-12-15)
+
+**Contexto**: quien retira en la tienda ya está en la tienda y pide el producto en el momento; el pedido online
+por WhatsApp no le resuelve nada y agrega complejidad (modalidad, mensaje propio, rama en el código).
+
+**Dos niveles, de menos a más**:
+1. **Mínimo**: cuando la modalidad es retirada, no mostrar ni pedir el "horario preferido" (hoy el checkout lo
+   pide siempre). El mensaje de retirada que existe hoy queda como está.
+2. **Máximo**: proponerle al cliente **quitar la modalidad Retirada** y dejar solo Entrega. Se simplifican el
+   formulario, `modalidadeLabel`, los templates y el panel de pedidos.
+
+**Estado**: RESUELTO (2026-12-15). Se lo propusimos al cliente y **decidió dejar la modalidad Retirada como
+está**, con su mensaje actual. No hay cambios de código (ROADMAP 9.11 cerrada). El nivel 1 (no pedir horario
+cuando es retirada) tampoco se hace.
+
+**Nota sobre el stock**: "retirar el stock de los productos" se resolvió quitando el campo (ROADMAP 9.10,
+§27). El cliente lo confirmó el 2026-12-15.

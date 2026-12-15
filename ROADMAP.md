@@ -568,18 +568,21 @@ del cliente para R2, antes de cargar el catálogo real.
 
 | # | Tarea | Tipo | Tamaño | Estado |
 |---|---|---|---|---|
-| 9.1 | Capacidad de atención de 2 a 1 (`tenants.config`, sin deploy) | ajuste | chico | ⏳ |
-| 9.2 | Banho Antisséptico a R$ 0 y +10 min desde `/admin/servicos` (sin deploy) | ajuste | chico | ⏳ |
-| 9.3 | Raça y observaciones del pet en el detalle del turno | bug | chico | ⏳ |
-| 9.4 | Mensaje del pedido: voz del cliente, entrega siempre gratis y forma de pago | bug | chico o medio | ⏳ |
-| 9.5 | Sacar la patita del selector de tamaño del wizard | ajuste | chico | ⏳ |
-| 9.6 | Sacar los productos inventados de "Produtos em destaque" (`pending-decisions.md` §30) | bug | chico | ⏳ |
-| 9.7 | Banho Antisséptico primero en la lista de adicionales y "Sem custo" | ajuste | chico | ⏳ |
+| 9.1 | Capacidad de atención de 2 a 1 (`tenants.config`, sin deploy) | ajuste | chico | ✅ aplicado en producción el 2026-11-18 |
+| 9.2 | Banho Antisséptico a R$ 0 y +10 min, por SQL en `service_pricing` (el admin rechaza precio 0, ver 9.7) | ajuste | chico | ✅ aplicado en producción el 2026-11-18 (R$ 0 y 10 min en los 4 portes) |
+| 9.3 | Raça y observaciones del pet en el detalle del turno | bug | chico | ✅ en la branch `fix/client-requests-small`, probado en local el 2026-12-15; falta deploy |
+| 9.4 | Mensaje del pedido: voz del cliente, sin mencionar la entrega (la confirma la tienda) y forma de pago; el mensaje de confirmación de la tienda sí dice "Frete: Grátis" | bug | chico o medio | ✅ en la branch, probado en local el 2026-12-15; falta deploy |
+| 9.5 | Sacar la patita del selector de tamaño del wizard | ajuste | chico | ✅ en la branch, probado en local el 2026-12-15; falta deploy |
+| 9.6 | Sacar los productos inventados de "Produtos em destaque" (`pending-decisions.md` §30): ocultar la sección y quitar la numeración de los títulos de la home | bug | chico | ✅ en la branch, probado en local el 2026-12-15; falta deploy |
+| 9.6b | Interruptor `featured` por producto para que el cliente elija los destacados; la home los muestra y se oculta si no hay ninguno (`pending-decisions.md` §30) | funcionalidad nueva | chico o medio | ⏳ a confirmar con el cliente |
+| 9.7 | Adicionales de precio 0 (Banho Antisséptico): etiqueta "Opcional · sem custo", primero en la lista y formulario del admin que acepte precio 0. Solo frontend, sin tipo nuevo | ajuste | chico | ✅ en la branch, probado en local el 2026-12-15; falta deploy |
 | 9.8 | Teléfonos de Uruguay y Brasil (backend, frontend y anonimización LGPD) | bug | medio | ⏳ |
 | 9.9 | Liberación manual de horarios por rangos, admin desktop-first (`pending-decisions.md` §31) | funcionalidad nueva | grande | ⏳ a acordar |
+| 9.10 | Quitar el stock de los productos (admin, catálogo y dashboard): todo producto activo se puede pedir y se oculta con el interruptor `active`. Confirmado por el cliente el 2026-12-15. Las columnas `stock` de la base **no** se borran (siguen con `DEFAULT 0`); el §27 queda sin efecto (`pending-decisions.md` §27). Incluye un interruptor activo/inactivo en cada fila de `/admin/produtos` (reemplaza el botón "Ocultar", que no tenía camino de vuelta; el filtro "Mostrar inativos" se mantiene) | ajuste | medio | en la branch `fix/client-requests-small`; falta probar y deploy |
+| 9.11 | Modalidad "Retirada" del checkout: **se deja como está** (confirmado por el cliente el 2026-12-15). Sin cambios de código (`pending-decisions.md` §33) | decisión | — | ✅ cerrada, sin trabajo |
 
-Orden propuesto: 9.1 y 9.2 (sin deploy), después 9.3 a 9.6 en un PR chico de frontend, y luego 9.7, 9.8
-y 9.9.
+Orden propuesto: 9.1 y 9.2 (sin deploy), después 9.3 a 9.7 en un PR chico de frontend, y luego 9.8, 9.9
+y 9.6b.
 
 9.8 se trata como bug y no como pedido nuevo: el cliente ya había dicho que reparte en Rivera
 (`preguntas-cliente.md` §4.3), así que los teléfonos uruguayos estaban dentro del alcance. 9.9 es
