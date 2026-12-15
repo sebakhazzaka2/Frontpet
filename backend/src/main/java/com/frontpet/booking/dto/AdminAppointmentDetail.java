@@ -20,10 +20,12 @@ public record AdminAppointmentDetail(
         String clienteNome,
         String clienteTelefone,
         String petNome,
+        String petRaca,
         String baseServiceNome,
         List<String> addonsNomes,
         BigDecimal totalPriceSnapshot,
         Integer totalDurationMinutes,
-        Boolean tempoExtra
+        Boolean tempoExtra,
+        String observacoes
 ) {
 }
