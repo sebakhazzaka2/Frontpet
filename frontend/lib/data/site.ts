@@ -1,3 +1,5 @@
+import { normalizePhone } from '@/lib/phone'
+
 // Datos estáticos del tenant (FrontPet). Sprint 2 no consume el backend
 // todavía (ver ADR 017) — cuando exista `tenant.config`, esto se reemplaza
 // por la fuente real, no se hardcodea en cada componente.
@@ -12,12 +14,9 @@ export function buildWhatsAppLink(message: string) {
   return `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(message)}`
 }
 
-// Normaliza un teléfono ingresado a mano en el checkout (ej. "(55) 99876-5432")
-// al formato que wa.me espera: solo dígitos, con código de país. El schema del
-// checkout (lib/schemas/checkout.ts) no exige E.164 — solo dígitos/espacios/
-// símbolos —, así que puede faltar el "55". Heurística válida porque el
-// tenant es single-business en Brasil (ADR 007): si quedan 11 dígitos o menos
-// tras limpiar, se asume que falta el código de país local y se antepone.
+// Heurística anterior a lib/phone.ts. Queda solo como fallback para teléfonos
+// viejos ya guardados que normalizePhone rechaza, así sus links no cambian:
+// con 11 dígitos o menos se asume que falta el 55.
 function normalizeBrazilPhone(phone: string): string {
   const digits = phone.replace(/\D/g, '')
   return digits.length <= 11 ? `55${digits}` : digits
@@ -27,7 +26,7 @@ function normalizeBrazilPhone(phone: string): string {
 // confirmando/cancelando un pedido), no hacia el número fijo del negocio
 // como buildWhatsAppLink(). Mismo encoding, distinto destinatario.
 export function buildWhatsAppLinkTo(customerPhone: string, message: string) {
-  return `https://wa.me/${normalizeBrazilPhone(customerPhone)}?text=${encodeURIComponent(message)}`
+  return `https://wa.me/${normalizePhone(customerPhone) ?? normalizeBrazilPhone(customerPhone)}?text=${encodeURIComponent(message)}`
 }
 
 export const INSTAGRAM_HANDLE = '@frontpet.br'

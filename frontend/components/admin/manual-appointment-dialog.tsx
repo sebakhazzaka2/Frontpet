@@ -11,6 +11,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
+import { PhoneField } from '@/components/shared/phone-field'
 import { Textarea } from '@/components/ui/textarea'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Button } from '@/components/ui/button'
@@ -18,6 +19,7 @@ import { listServices } from '@/lib/api/services'
 import { createManualAppointment } from '@/lib/api/admin-appointments'
 import type { Porte } from '@/lib/api/services'
 import { ApiFetchError } from '@/lib/api/client'
+import { normalizePhone, phoneErrorMessage } from '@/lib/phone'
 import { FREE_ADDON_LABEL, isFreeAddon, sortAddons } from '@/lib/booking-addons'
 
 interface ManualAppointmentDialogProps {
@@ -82,6 +84,11 @@ export function ManualAppointmentDialog({
     setError(null)
   }
 
+  // El error de teléfono se muestra debajo del campo y se va al corregirlo;
+  // el resto de los errores, al pie del form.
+  const isPhoneError = error !== null && error === phoneErrorMessage(clienteTelefone)
+  const phoneError = isPhoneError && !normalizePhone(clienteTelefone) ? error : null
+
   function toggleAddon(id: number) {
     setAddonIds((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]))
   }
@@ -92,8 +99,7 @@ export function ManualAppointmentDialog({
     if (!horario) return 'Informe o horário.'
     if (clienteNome.trim().length < 2) return 'Informe o nome do cliente.'
     if (clienteNome.trim().length > 160) return 'Nome do cliente muito longo.'
-    if (clienteTelefone.trim().length < 8) return 'Informe um telefone válido.'
-    if (clienteTelefone.trim().length > 30) return 'Telefone muito longo.'
+    if (!normalizePhone(clienteTelefone)) return phoneErrorMessage(clienteTelefone)
     if (petNome.trim().length < 1) return 'Informe o nome do pet.'
     if (petNome.trim().length > 80) return 'Nome do pet muito longo.'
     if (petRaca.trim().length > 80) return 'Raça muito longa.'
@@ -257,13 +263,17 @@ export function ManualAppointmentDialog({
               <label className="text-label text-ink-muted" htmlFor="clienteTelefone">
                 Telefone
               </label>
-              <Input
+              <PhoneField
                 id="clienteTelefone"
                 value={clienteTelefone}
-                onChange={(e) => setClienteTelefone(e.target.value)}
-                placeholder="(55) 99123-4567"
-                maxLength={30}
+                onChange={setClienteTelefone}
+                invalid={!!phoneError}
               />
+              {phoneError && (
+                <p role="alert" className="text-sm text-destructive">
+                  {phoneError}
+                </p>
+              )}
             </div>
             <div className="flex flex-col gap-1.5">
               <label className="text-label text-ink-muted" htmlFor="petNome">
@@ -301,7 +311,7 @@ export function ManualAppointmentDialog({
             />
           </div>
 
-          {error && <p className="text-sm text-destructive">{error}</p>}
+          {error && !isPhoneError && <p className="text-sm text-destructive">{error}</p>}
         </div>
 
         <DialogFooter>

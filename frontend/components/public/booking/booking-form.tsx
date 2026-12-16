@@ -7,6 +7,7 @@ import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
+import { PhoneField } from '@/components/shared/phone-field'
 import { Textarea } from '@/components/ui/textarea'
 import { Checkbox } from '@/components/ui/checkbox'
 import { ApiFetchError } from '@/lib/api/client'
@@ -150,11 +151,12 @@ export function BookingForm({
 
         <Field data-invalid={!!errors.clienteTelefone}>
           <FieldLabel htmlFor="clienteTelefone">WhatsApp</FieldLabel>
-          <Input
-            id="clienteTelefone"
-            type="tel"
-            placeholder="(55) 99999-9999"
-            {...register('clienteTelefone')}
+          <Controller
+            control={control}
+            name="clienteTelefone"
+            render={({ field }) => (
+              <PhoneField id="clienteTelefone" {...field} invalid={!!errors.clienteTelefone} />
+            )}
           />
           <FieldError errors={[errors.clienteTelefone]} />
         </Field>

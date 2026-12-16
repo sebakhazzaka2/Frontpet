@@ -71,7 +71,7 @@ public class OrderServiceImpl implements OrderService {
         order.setStatus(OrderStatus.PENDING);
         order.setClienteNome(request.clienteNome());
         order.setClienteTelefone(request.clienteTelefone());
-        order.setClienteTelefoneNorm(PhoneNormalizer.normalizeBr(request.clienteTelefone()));
+        order.setClienteTelefoneNorm(PhoneNormalizer.normalize(request.clienteTelefone()));
         order.setFormaPagamento(request.formaPagamento());
         order.setHorarioEntrega(request.horarioEntrega());
         applyModalidade(order, request);

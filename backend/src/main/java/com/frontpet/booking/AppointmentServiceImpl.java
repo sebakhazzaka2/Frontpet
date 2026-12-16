@@ -373,7 +373,7 @@ public class AppointmentServiceImpl implements AppointmentService {
         appointment.setStatus(AppointmentStatus.PENDING);
         appointment.setClienteNome(clienteNome);
         appointment.setClienteTelefone(clienteTelefone);
-        appointment.setClienteTelefoneNorm(PhoneNormalizer.normalizeBr(clienteTelefone));
+        appointment.setClienteTelefoneNorm(PhoneNormalizer.normalize(clienteTelefone));
         appointment.setPetNome(petNome);
         appointment.setPetRaca(petRaca);
         appointment.setBasePriceSnapshot(combo.basePrice());

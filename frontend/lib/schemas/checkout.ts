@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { normalizePhone, phoneErrorMessage } from '@/lib/phone'
 
 // Primer form del repo (issue #30) — API de zod v4, distinta a v3 (CLAUDE.md
 // §2): sin z.string().email() deprecado, mensajes de error como segundo
@@ -16,11 +17,11 @@ export const checkoutSchema = z
       .min(2, 'Informe seu nome completo.')
       .max(160, 'Nome muito longo.'),
     clienteTelefone: z
-      .string()
-      .trim()
-      .min(8, 'Informe um telefone válido.')
-      .max(30, 'Telefone muito longo.')
-      .regex(/^[\d\s()+-]+$/, 'Use apenas números, espaços e símbolos como + ( ) -.'),
+        .string()
+        .trim()
+        .superRefine((value, ctx) => {
+          if (!normalizePhone(value)) ctx.addIssue({ code: 'custom', message: phoneErrorMessage(value) })
+        }),
     modalidade: z.enum(['ENTREGA', 'RETIRADA'], {
       message: 'Selecione a modalidade de entrega.',
     }),

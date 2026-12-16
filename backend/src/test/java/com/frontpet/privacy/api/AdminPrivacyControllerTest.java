@@ -164,9 +164,49 @@ class AdminPrivacyControllerTest extends AbstractIntegrationTest {
                 .andExpect(status().isNotFound());
     }
 
+    @Test
+    @DisplayName("pedido com telefone uruguaio é encontrado e anonimizado pelo formato local (099)")
+    void anonymizeFindsUruguayanPhoneByLocalFormat() throws Exception {
+        Order order = criarPedido("+598 99 123 456");
+        assertThat(order.getClienteTelefoneNorm()).isEqualTo("59899123456");
+
+        mockMvc.perform(post("/api/v1/admin/privacy/anonymize")
+                        .with(SecurityMockMvcRequestPostProcessors.user(admin))
+                        .contentType("application/json")
+                        .content("{\"clienteTelefone\": \"099 123 456\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.ordersAnonymized").value(1))
+                .andExpect(jsonPath("$.appointmentsAnonymized").value(0));
+
+        Order anonimizado = orderRepository.findByTenantIdAndPublicId(TENANT, order.getPublicId()).orElseThrow();
+        assertThat(anonimizado.getClienteTelefoneNorm()).isNull();
+        assertThat(anonimizado.getAnonymizedAt()).isNotNull();
+    }
+
+    @Test
+    @DisplayName("telefone inválido devuelve 400 em preview e anonymize")
+    void invalidPhoneReturns400() throws Exception {
+        mockMvc.perform(get("/api/v1/admin/privacy/preview")
+                        .param("telefone", "+54 9 11 2345 6789")
+                        .with(SecurityMockMvcRequestPostProcessors.user(admin)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Telefone inválido."));
+
+        mockMvc.perform(post("/api/v1/admin/privacy/anonymize")
+                        .with(SecurityMockMvcRequestPostProcessors.user(admin))
+                        .contentType("application/json")
+                        .content("{\"clienteTelefone\": \"99123456\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Telefone inválido."));
+    }
+
     // ---- helpers -------------------------------------------------------
 
     private Order criarPedido() {
+        return criarPedido(TELEFONE);
+    }
+
+    private Order criarPedido(String telefone) {
         Product product = new Product();
         product.setPublicId(UuidV7.generate());
         product.setTenantId(TENANT);
@@ -177,7 +217,7 @@ class AdminPrivacyControllerTest extends AbstractIntegrationTest {
         Product saved = productRepository.saveAndFlush(product);
 
         OrderDetail detail = orderService.create(TENANT, new CreateOrderRequest(
-                "Cliente Privacy Test", TELEFONE, ModalidadeEntrega.RETIRADA,
+                "Cliente Privacy Test", telefone, ModalidadeEntrega.RETIRADA,
                 null, FormaPagamento.DINHEIRO, null, true, null,
                 List.of(new CreateOrderItemRequest(saved.getPublicId(), null, 1))));
 
@@ -203,7 +243,7 @@ class AdminPrivacyControllerTest extends AbstractIntegrationTest {
         appointment.setStatus(AppointmentStatus.PENDING);
         appointment.setClienteNome("Cliente Privacy Test");
         appointment.setClienteTelefone(TELEFONE);
-        appointment.setClienteTelefoneNorm(PhoneNormalizer.normalizeBr(TELEFONE));
+        appointment.setClienteTelefoneNorm(PhoneNormalizer.normalize(TELEFONE));
         appointment.setPetNome("Thor");
         appointment.setBasePriceSnapshot(new BigDecimal("59.00"));
         appointment.setTotalPriceSnapshot(new BigDecimal("59.00"));
