@@ -32,7 +32,8 @@ export function AddToCartButton({
 
   function handleClick() {
     addItem({ ...item, quantidade })
-    toast.success(`${item.productNome} adicionado à sacola`)
+    // closeButton: en pantallas de 320px el toast tapa bastante, hay que poder cerrarlo.
+    toast.success(`${item.productNome} adicionado à sacola`, { closeButton: true })
     trackAddToCart({
       productPublicId: item.productPublicId,
       productNome: item.productNome,
