@@ -29,7 +29,7 @@ public class PrivacyServiceImpl implements PrivacyService {
     @Override
     @Transactional(readOnly = true)
     public ErasurePreview preview(UUID tenantId, String clienteTelefone) {
-        String norm = PhoneNormalizer.normalizeBr(clienteTelefone);
+        String norm = PhoneNormalizer.normalize(clienteTelefone);
         List<UUID> orderIds = orderService.findPublicIdsByPhone(tenantId, norm);
         List<UUID> appointmentIds = appointmentService.findPublicIdsByPhone(tenantId, norm);
         if (orderIds.isEmpty() && appointmentIds.isEmpty()) {
@@ -41,7 +41,7 @@ public class PrivacyServiceImpl implements PrivacyService {
     @Override
     @Transactional
     public ErasureResult anonymize(UUID tenantId, Long adminUserId, String clienteTelefone) {
-        String norm = PhoneNormalizer.normalizeBr(clienteTelefone);
+        String norm = PhoneNormalizer.normalize(clienteTelefone);
 
         int ordersAnonymized = orderService.anonymizeByPhone(tenantId, norm);
         int appointmentsAnonymized = appointmentService.anonymizeByPhone(tenantId, norm);

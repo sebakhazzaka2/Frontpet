@@ -7,6 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { Send } from 'lucide-react'
 import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
+import { PhoneField } from '@/components/shared/phone-field'
 import { Checkbox } from '@/components/ui/checkbox'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -118,11 +119,12 @@ export function CheckoutForm() {
 
       <Field data-invalid={!!errors.clienteTelefone}>
         <FieldLabel htmlFor="clienteTelefone">Telefone</FieldLabel>
-        <Input
-          id="clienteTelefone"
-          type="tel"
-          placeholder="(00) 00000-0000"
-          {...register('clienteTelefone')}
+        <Controller
+          control={control}
+          name="clienteTelefone"
+          render={({ field }) => (
+            <PhoneField id="clienteTelefone" {...field} invalid={!!errors.clienteTelefone} />
+          )}
         />
         <FieldError errors={[errors.clienteTelefone]} />
       </Field>

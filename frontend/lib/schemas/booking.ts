@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { normalizePhone, phoneErrorMessage } from '@/lib/phone'
 
 // Passo 3 do wizard de agendamento (issue #61) — zod v4, mismo critério de
 // lib/schemas/checkout.ts (CLAUDE.md §2: API distinta a v3, mensagens como
@@ -14,11 +15,11 @@ export const bookingDetailsSchema = z.object({
     .min(2, 'Informe seu nome completo.')
     .max(160, 'Nome muito longo.'),
   clienteTelefone: z
-    .string()
-    .trim()
-    .min(8, 'Informe um WhatsApp válido.')
-    .max(30, 'Telefone muito longo.')
-    .regex(/^[\d\s()+-]+$/, 'Use apenas números, espaços e símbolos como + ( ) -.'),
+      .string()
+      .trim()
+      .superRefine((value, ctx) => {
+        if (!normalizePhone(value)) ctx.addIssue({ code: 'custom', message: phoneErrorMessage(value) })
+      }),
   petNome: z
     .string()
     .trim()
